@@ -1,0 +1,139 @@
+<div class="register-container">
+  <div class="register-card">
+    <div class="register-header">
+      <h1>Create Account</h1>
+      <p>Join ExpenSense to start managing your expenses</p>
+    </div>
+
+    @if (errorMessage) {
+      <div class="alert alert-error">
+        <span class="error-icon">⚠️</span>
+        {{ errorMessage }}
+      </div>
+    }
+
+    @if (successMessage) {
+      <div class="alert alert-success">
+        <span class="success-icon">✓</span>
+        {{ successMessage }}
+      </div>
+    }
+
+    <form (ngSubmit)="onRegister()" class="register-form">
+      <!-- Username Field -->
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          [(ngModel)]="username"
+          name="username"
+          placeholder="Choose a username (3-20 characters)"
+          class="form-input"
+          [disabled]="isLoading"
+          autocomplete="off"
+        />
+        <small class="hint">
+          Letters, numbers, hyphens, and underscores only
+        </small>
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="Enter your email"
+          class="form-input"
+          [disabled]="isLoading"
+          autocomplete="email"
+        />
+      </div>
+
+      <!-- Currency Preference Field -->
+      <div class="form-group">
+        <label for="currency">Preferred Currency</label>
+        <select
+          id="currency"
+          [(ngModel)]="selectedCurrency"
+          name="currency"
+          class="form-input"
+          [disabled]="isLoading"
+        >
+          @for (currency of availableCurrencies; track currency.code) {
+            <option [value]="currency.code">{{ currency.code }} - {{ currency.name }} ({{ currency.symbol }})</option>
+          }
+        </select>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-input-group">
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="Enter your password (minimum 6 characters)"
+            class="form-input"
+            [disabled]="isLoading"
+            autocomplete="new-password"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+            [disabled]="isLoading"
+            title="Toggle password visibility"
+          >
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Confirm Password Field -->
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="password-input-group">
+          <input
+            id="confirmPassword"
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            [(ngModel)]="confirmPassword"
+            name="confirmPassword"
+            placeholder="Confirm your password"
+            class="form-input"
+            [disabled]="isLoading"
+            autocomplete="new-password"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="toggleConfirmPasswordVisibility()"
+            [disabled]="isLoading"
+            title="Toggle password visibility"
+          >
+            {{ showConfirmPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Register Button -->
+      <button
+        type="submit"
+        class="btn-register"
+        [disabled]="isLoading"
+      >
+        {{ isLoading ? 'Creating Account...' : 'Create Account' }}
+      </button>
+    </form>
+
+    <!-- Login Link -->
+    <div class="login-link">
+      <p>Already have an account? <a (click)="goToLogin()" class="link">Sign in here</a></p>
+    </div>
+  </div>
+</div>

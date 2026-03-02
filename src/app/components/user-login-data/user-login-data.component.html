@@ -1,0 +1,70 @@
+<div class="profile-container">
+  <div class="profile-card">
+    <div class="profile-header">
+      <h2>User Profile</h2>
+      <button class="btn-edit" (click)="toggleEdit()" *ngIf="!isEditing">
+        ✏️ Edit
+      </button>
+    </div>
+
+    @if (errorMessage) {
+      <div class="alert alert-error">
+        {{ errorMessage }}
+      </div>
+    }
+
+    @if (successMessage) {
+      <div class="alert alert-success">
+        {{ successMessage }}
+      </div>
+    }
+
+    <div class="profile-content">
+      <div class="profile-avatar">
+        @if (user?.profilePicture) {
+          <img [src]="user?.profilePicture" [alt]="user?.name">
+        } @else {
+          <div class="avatar-placeholder">
+            {{ user?.name?.charAt(0)?.toUpperCase() }}
+          </div>
+        }
+      </div>
+
+      <div class="profile-details">
+        <div class="detail-group">
+          <label>Name</label>
+          <p>{{ user?.name }}</p>
+        </div>
+
+        <div class="detail-group">
+          <label>Email</label>
+          <p>{{ user?.email }}</p>
+        </div>
+
+        <div class="detail-group">
+          <label>Currency Preference</label>
+          @if (isEditing) {
+            <select [(ngModel)]="selectedCurrency" class="form-input">
+              @for (currency of availableCurrencies; track currency.code) {
+                <option [value]="currency.code">
+                  {{ currency.code }} - {{ currency.name }} ({{ currency.symbol }})
+                </option>
+              }
+            </select>
+          } @else {
+            <p>{{ selectedCurrency }}</p>
+          }
+        </div>
+
+        @if (isEditing) {
+          <div class="action-buttons">
+            <button class="btn-cancel" (click)="toggleEdit()" [disabled]="isLoading">Cancel</button>
+            <button class="btn-save" (click)="saveProfile()" [disabled]="isLoading">
+              {{ isLoading ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,145 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>ExpenSense</h1>
+      <p>Personal Expense Manager</p>
+    </div>
+
+    <div class="login-content">
+      <h2>Welcome Back</h2>
+      <p class="subtitle">Sign in with your Google account to get started</p>
+
+      @if (errorMessage) {
+        <div class="alert alert-error">
+          {{ errorMessage }}
+        </div>
+      }
+
+      @if (successMessage) {
+        <div class="alert alert-success">
+          {{ successMessage }}
+        </div>
+      }
+
+      <div class="google-signin-wrapper">
+        @if (isLoading) {
+          <div class="loading">
+            <div class="spinner"></div>
+            <p>Logging in...</p>
+          </div>
+        } @else {
+          <div id="googleSignInButton"></div>
+        }
+      </div>
+
+      <div class="divider">
+        <span>or</span>
+      </div>
+
+      <button
+        type="button"
+        class="custom-login-toggle"
+        (click)="toggleCustomLogin()"
+        [disabled]="isLoading"
+      >
+        {{ showCustomLogin ? '← Back to Google Login' : 'Use Custom Login →' }}
+      </button>
+
+      @if (showCustomLogin) {
+        <div class="custom-login-form">
+          <h3>Sign in with Username & Password</h3>
+          <form (ngSubmit)="onCustomLogin()">
+            <!-- Username Field -->
+            <div class="form-group">
+              <label for="customUsername">Username</label>
+              <input
+                id="customUsername"
+                type="text"
+                [(ngModel)]="customUsername"
+                name="customUsername"
+                placeholder="Enter your username"
+                class="form-input"
+                [disabled]="isLoading"
+                autocomplete="username"
+              />
+            </div>
+
+            <!-- Password Field -->
+            <div class="form-group">
+              <label for="customPassword">Password</label>
+              <div class="password-input-group">
+                <input
+                  id="customPassword"
+                  [type]="showPassword ? 'text' : 'password'"
+                  [(ngModel)]="customPassword"
+                  name="customPassword"
+                  placeholder="Enter your password"
+                  class="form-input"
+                  [disabled]="isLoading"
+                  autocomplete="current-password"
+                />
+                <button
+                  type="button"
+                  class="toggle-password"
+                  (click)="togglePasswordVisibility()"
+                  [disabled]="isLoading"
+                  title="Toggle password visibility"
+                >
+                  {{ showPassword ? '🙈' : '👁️' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button
+              type="submit"
+              class="login-button"
+              [disabled]="isLoading"
+            >
+              @if (isLoading) {
+                <span class="spinner"></span> Logging in...
+              } @else {
+                Sign In
+              }
+            </button>
+          </form>
+        </div>
+      }
+
+      <p class="info-text">
+        💡 <strong>Tip:</strong> Use your personal Google account for the best experience
+      </p>
+
+      <div class="register-link">
+        <p>New to ExpenSense? <a routerLink="/register" class="link">Create an account</a></p>
+      </div>
+    </div>
+
+    <div class="login-footer">
+      <p>
+        By signing in, you agree to our
+        <a href="#" class="link">Terms of Service</a>
+        and
+        <a href="#" class="link">Privacy Policy</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feature">
+      <span class="icon">📊</span>
+      <h3>Track Expenses</h3>
+      <p>Easily record and categorize all your transactions</p>
+    </div>
+    <div class="feature">
+      <span class="icon">💰</span>
+      <h3>Manage Budgets</h3>
+      <p>Set and monitor budgets for each category</p>
+    </div>
+    <div class="feature">
+      <span class="icon">☁️</span>
+      <h3>Cloud Sync</h3>
+      <p>Your data synced securely to the cloud</p>
+    </div>
+  </div>
+</div>

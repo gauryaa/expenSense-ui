@@ -1,0 +1,116 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <div class="navbar-brand">
+      <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2l9.5 5.5v9l-9.5 5.5-9.5-5.5v-9z"></path>
+        <line x1="12" y1="12" x2="12" y2="19"></line>
+        <line x1="12" y1="12" x2="19" y2="7.5"></line>
+        <line x1="12" y1="12" x2="5" y2="7.5"></line>
+      </svg>
+      <span class="brand-text">ExpenSense</span>
+    </div>
+
+    <div class="navbar-controls">
+      <div class="currency-selector" [class.open]="currencyDropdownOpen">
+        <button
+          class="currency-btn"
+          (click)="toggleCurrencyDropdown()"
+          title="Change Currency">
+          💱 {{ selectedCurrency?.code || 'USD' }}
+        </button>
+        @if (currencyDropdownOpen) {
+          <div class="currency-dropdown">
+            @for (currency of availableCurrencies; track currency.code) {
+              <button
+                class="currency-option"
+                [class.active]="currency.code === selectedCurrency?.code"
+                (click)="selectCurrency(currency.code)">
+                <span class="currency-code">{{ currency.code }}</span>
+                <span class="currency-name">{{ currency.name }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (currentUser) {
+        <div class="user-profile" [class.open]="userDropdownOpen">
+          <button
+            class="profile-btn"
+            (click)="toggleUserDropdown()"
+            [title]="currentUser.email">
+            @if (currentUser.profilePicture && !imageLoadFailed) {
+              <img [src]="currentUser.profilePicture" [alt]="currentUser.name" class="profile-pic" (error)="onImageLoadError()">
+            } @else {
+              <span class="profile-initial">{{ currentUser.name.charAt(0).toUpperCase() }}</span>
+            }
+            <span class="profile-name">{{ currentUser.name }}</span>
+          </button>
+          @if (userDropdownOpen) {
+            <div class="user-dropdown">
+              <div class="user-info">
+                <p class="user-email">{{ currentUser.email }}</p>
+              </div>
+              <button class="logout-btn" (click)="logout()">
+                🚪 Logout
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <button class="menu-toggle" (click)="toggleMenu()" [class.open]="menuOpen">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <ul class="nav-menu" [class.open]="menuOpen">
+      <li class="nav-item">
+        <a
+          routerLink="/dashboard"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+          class="nav-link">
+          📊 Dashboard
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          (click)="openAddTransactionModal()"
+          class="nav-link"
+          style="cursor: pointer;">
+          ➕ Add Transaction
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          routerLink="/transactions"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+          class="nav-link">
+          📋 Transactions
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          routerLink="/budget"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+          class="nav-link">
+          ⚙️ Budget
+        </a>
+      </li>
+      <li class="nav-item">
+        <a
+          routerLink="/settings"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+          class="nav-link">
+          ⚙️ Settings
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>

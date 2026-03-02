@@ -1,0 +1,12 @@
+<div class="app-container">
+  @if (isAuthenticated$ | async) {
+    <app-navbar></app-navbar>
+  }
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+  
+  @if (isModalOpen$ | async) {
+    <app-add-transaction></app-add-transaction>
+  }
+</div>

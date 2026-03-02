@@ -1,0 +1,78 @@
+<div class="settings-container">
+  <div class="header">
+    <div>
+      <h1>Settings</h1>
+      <a routerLink="/dashboard" class="back-link">← Back to Dashboard</a>
+    </div>
+  </div>
+
+  @if (saveMessage) {
+    <div class="alert alert-success">
+      {{ saveMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <div class="settings-grid">
+    <div class="settings-card currency-settings">
+      <h2>💱 Currency Settings</h2>
+
+      <div class="setting-item">
+        <h3>Select Currency</h3>
+        <p class="description">Choose the currency to display all amounts in your app</p>
+
+        <div class="currency-grid">
+          @for (currency of availableCurrencies; track currency.code) {
+            <button
+              class="currency-card"
+              [class.active]="currency.code === selectedCurrency?.code"
+              (click)="selectCurrency(currency.code)">
+              <div class="currency-code">{{ currency.code }}</div>
+              <div class="currency-symbol">{{ currency.symbol }}</div>
+              <div class="currency-name">{{ currency.name }}</div>
+            </button>
+          }
+        </div>
+
+        @if (selectedCurrency) {
+          <div class="current-selection">
+            <p>
+              <strong>Current Currency:</strong>
+              {{ selectedCurrency.code }} ({{ selectedCurrency.name }})
+            </p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="settings-card info-settings">
+      <h2>ℹ️ About</h2>
+
+      <div class="setting-item">
+        <h3>App Information</h3>
+        <ul class="info-list">
+          <li><strong>App Name:</strong> ExpenSense</li>
+          <li><strong>Version:</strong> 1.0.1</li>
+          <li><strong>Description:</strong> Personal Expense Manager</li>
+          <li><strong>Last Updated:</strong> March 2026</li>
+        </ul>
+      </div>
+
+      <div class="setting-item">
+        <h3>Features</h3>
+        <ul class="features-list">
+          <li>✅ Track income and expenses</li>
+          <li>✅ Manage budgets by category</li>
+          <li>✅ Monthly financial summaries</li>
+          <li>✅ Multi-currency support</li>
+          <li>✅ Local data storage</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

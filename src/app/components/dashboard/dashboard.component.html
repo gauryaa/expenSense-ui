@@ -1,0 +1,100 @@
+<div class="dashboard-container">
+  <div class="header">
+    <h1>Financial Dashboard</h1>
+    <div class="month-selector">
+      <button (click)="previousMonth()" class="btn-nav">← Previous</button>
+      <span class="month-display">{{ currentMonth }}</span>
+      <button (click)="nextMonth()" class="btn-nav">Next →</button>
+    </div>
+  </div>
+
+  <div class="summary-cards">
+    <div class="card income-card">
+      <h3>Total Income</h3>
+      <p class="amount">{{ budgetSummary.totalIncome | currency: currencyCode }}</p>
+    </div>
+
+    <div class="card expense-card">
+      <h3>Total Expenses</h3>
+      <p class="amount">{{ budgetSummary.totalExpenses | currency: currencyCode }}</p>
+    </div>
+
+    <div class="card balance-card" [class.negative]="budgetSummary.netBalance < 0">
+      <h3>Net Balance</h3>
+      <p class="amount">{{ budgetSummary.netBalance | currency: currencyCode }}</p>
+    </div>
+
+    <div class="card budget-card">
+      <h3>Total Budget</h3>
+      <p class="amount">{{ budgetSummary.totalBudget | currency: currencyCode }}</p>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div class="section">
+      <div class="section-header">
+        <h2>Budget Status by Category</h2>
+        <a routerLink="/budget" class="link-btn">Manage Budget →</a>
+      </div>
+
+      @if (budgetSummary.categoryBudgets.length > 0) {
+        <div class="budget-list">
+          @for (budget of budgetSummary.categoryBudgets; track budget.category) {
+            <div class="budget-item">
+              <div class="budget-info">
+                <h4>{{ budget.category }}</h4>
+                <p>{{ budget.spent | currency: currencyCode }} / {{ budget.budgetAmount | currency: currencyCode }}</p>
+              </div>
+              <div class="progress-bar">
+                <div 
+                  class="progress-fill" 
+                  [style.width.%]="getProgressPercentage(budget.spent, budget.budgetAmount)"
+                  [class.over-budget]="isOverBudget(budget.spent, budget.budgetAmount)">
+                </div>
+              </div>
+              <p class="remaining" [class.warning]="isOverBudget(budget.spent, budget.budgetAmount)">
+                {{ budget.remaining | currency: currencyCode }}
+              </p>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="empty-message">No budgets set. <a routerLink="/budget">Set up your budget</a></p>
+      }
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2>Recent Transactions</h2>
+        <a routerLink="/transactions" class="link-btn">View All →</a>
+      </div>
+
+      @if (recentTransactions.length > 0) {
+        <div class="transactions-list">
+          @for (transaction of recentTransactions; track transaction.id) {
+            <div class="transaction-item">
+              <div class="transaction-type-badge" [class]="transaction.type">
+                {{ transaction.type === 'income' ? '↓' : '↑' }}
+              </div>
+              <div class="transaction-details">
+                <p class="category">{{ transaction.category }}</p>
+                <p class="description">{{ transaction.description }}</p>
+                <p class="date">{{ transaction.date | date: 'short' }}</p>
+              </div>
+              <p class="amount" [class]="transaction.type">
+                {{ transaction.type === 'income' ? '+' : '-' }}{{ transaction.amount | currency: currencyCode }}
+              </p>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="empty-message">No transactions yet. <button (click)="openAddTransactionModal()" class="link-btn">Add a transaction</button></p>
+      }
+    </div>
+  </div>
+
+  <div class="action-buttons">
+    <button (click)="openAddTransactionModal()" class="btn btn-primary">+ Add Transaction</button>
+    <a routerLink="/budget" class="btn btn-secondary">⚙ Manage Budget</a>
+  </div>
+</div>

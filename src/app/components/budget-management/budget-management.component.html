@@ -1,0 +1,156 @@
+<div class="budget-management-container">
+  <div class="header">
+    <div>
+      <h1>Budget Management</h1>
+      <a routerLink="/dashboard" class="back-link">← Back to Dashboard</a>
+    </div>
+  </div>
+
+  <div class="month-selector">
+    <label for="month">Month</label>
+    <input 
+      id="month"
+      type="month" 
+      [(ngModel)]="selectedMonth"
+      (change)="onMonthChange()"
+      class="month-input"
+    />
+  </div>
+
+  <div class="total-summary">
+    <div class="summary-item">
+      <h3>Total Budget</h3>
+      <p>{{ getTotalBudget() | currency: currencyCode }}</p>
+    </div>
+    <div class="summary-item">
+      <h3>Total Spent</h3>
+      <p class="spent">{{ getTotalSpent() | currency: currencyCode }}</p>
+    </div>
+    <div class="summary-item">
+      <h3>Total Remaining</h3>
+      <p class="remaining" [class.negative]="getTotalRemaining() < 0">
+        {{ getTotalRemaining() | currency: currencyCode }}
+      </p>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div class="form-section">
+      <h2>Set Budget</h2>
+
+      @if (successMessage) {
+        <div class="alert alert-success">
+          {{ successMessage }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="category">Category</label>
+          <select 
+            id="category"
+            formControlName="category"
+            class="form-control"
+          >
+            @for (cat of categories; track cat) {
+              <option [value]="cat">
+                {{ cat }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="amount">Budget Amount</label>
+          <div class="input-with-currency">
+            <span class="currency-symbol">$</span>
+            <input 
+              id="amount"
+              type="number"
+              formControlName="budgetAmount"
+              step="0.01"
+              min="0"
+              placeholder="0.00"
+              class="form-control"
+            />
+          </div>
+          @if (form.get('budgetAmount')?.invalid && form.get('budgetAmount')?.touched) {
+            <small class="error-text">
+              Please enter a valid amount
+            </small>
+          }
+        </div>
+
+        <button 
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="form.invalid || isSubmitting"
+        >
+          {{ isSubmitting ? 'Setting...' : 'Set Budget' }}
+        </button>
+      </form>
+    </div>
+
+    <div class="budgets-section">
+      <h2>Budget List</h2>
+
+      @if (budgets.length > 0) {
+        <div class="budgets-list">
+          @for (budget of budgets; track budget.id) {
+            <div class="budget-item">
+              <div class="budget-header">
+                <h3>{{ budget.category }}</h3>
+                <button 
+                  class="btn-delete"
+                  (click)="deleteBudget(budget.id)"
+                  title="Delete budget"
+                >
+                  🗑️
+                </button>
+              </div>
+
+              <div class="budget-stats">
+                <div class="stat">
+                  <span class="label">Budget:</span>
+                  <span class="value">{{ budget.budgetAmount | currency: currencyCode }}</span>
+                </div>
+                <div class="stat">
+                  <span class="label">Spent:</span>
+                  <span class="value spent">{{ budget.spent | currency: currencyCode }}</span>
+                </div>
+                <div class="stat">
+                  <span class="label">Remaining:</span>
+                  <span class="value remaining" [class.negative]="budget.remaining < 0">
+                    {{ budget.remaining | currency: currencyCode }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="progress-container">
+                <div class="progress-bar">
+                  <div 
+                    class="progress-fill"
+                    [style.width.%]="getProgressPercentage(budget.spent, budget.budgetAmount)"
+                    [class.over-budget]="isOverBudget(budget.spent, budget.budgetAmount)"
+                  >
+                  </div>
+                </div>
+                <div class="progress-text">
+                  {{ getProgressPercentage(budget.spent, budget.budgetAmount) | number: '1.0-0' }}% Used
+                </div>
+              </div>
+
+              @if (isOverBudget(budget.spent, budget.budgetAmount)) {
+                <div class="warning-badge">
+                  ⚠️ Over Budget by {{ budget.spent - budget.budgetAmount | currency: currencyCode }}
+                </div>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="empty-message">No budgets set for this month. Create one above!</p>
+      }
+    </div>
+  </div>
+</div>

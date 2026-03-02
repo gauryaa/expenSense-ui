@@ -1,0 +1,129 @@
+<div class="transactions-container">
+  <div class="header">
+    <div>
+      <h1>All Transactions</h1>
+      <a routerLink="/dashboard" class="back-link">← Back to Dashboard</a>
+    </div>
+    <a routerLink="/add" class="btn-add">+ Add Transaction</a>
+  </div>
+
+  <div class="filters-section">
+    <div class="filter-group">
+      <label for="month">Month</label>
+      <input 
+        id="month"
+        type="month" 
+        [(ngModel)]="selectedMonth"
+        (change)="onMonthChange()"
+        class="filter-input"
+      />
+    </div>
+
+    <div class="filter-group">
+      <label for="type">Type</label>
+      <select 
+        id="type"
+        [(ngModel)]="selectedType"
+        (change)="onFilterChange()"
+        class="filter-input"
+      >
+        <option value="all">All Types</option>
+        <option value="expense">Expense</option>
+        <option value="income">Income</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="category">Category</label>
+      <select 
+        id="category"
+        [(ngModel)]="selectedCategory"
+        (change)="onFilterChange()"
+        class="filter-input"
+      >
+        <option value="all">All Categories</option>
+        @for (cat of categories; track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="search">Search</label>
+      <input 
+        id="search"
+        type="text"
+        [(ngModel)]="searchText"
+        (input)="onFilterChange()"
+        placeholder="Search transactions..."
+        class="filter-input"
+      />
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="summary-card income">
+      <h3>Total Income</h3>
+      <p>{{ getTotalIncome() | currency: currencyCode }}</p>
+    </div>
+    <div class="summary-card expense">
+      <h3>Total Expenses</h3>
+      <p>{{ getTotalExpenses() | currency: currencyCode }}</p>
+    </div>
+    <div class="summary-card balance">
+      <h3>Net</h3>
+      <p [class.negative]="getTotalIncome() - getTotalExpenses() < 0">
+        {{ getTotalIncome() - getTotalExpenses() | currency: currencyCode }}
+      </p>
+    </div>
+  </div>
+
+  <div class="transactions-table-container">
+    @if (filteredTransactions.length > 0) {
+      <table class="transactions-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (transaction of filteredTransactions; track transaction.id) {
+            <tr [class.expense]="transaction.type === 'expense'">
+              <td class="date">{{ transaction.date | date: 'short' }}</td>
+              <td class="description">{{ transaction.description }}</td>
+              <td class="category">
+                <span class="category-badge">{{ transaction.category }}</span>
+              </td>
+              <td class="type">
+                <span class="type-badge" [class]="transaction.type">
+                  {{ transaction.type | titlecase }}
+                </span>
+              </td>
+              <td class="amount" [class]="transaction.type">
+                {{ transaction.type === 'income' ? '+' : '-' }}{{ transaction.amount | currency: currencyCode }}
+              </td>
+              <td class="actions">
+                <button 
+                  class="btn-delete"
+                  (click)="deleteTransaction(transaction.id)"
+                  title="Delete transaction">
+                  🗑️
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="empty-state">
+        <p>No transactions found for the selected filters.</p>
+        <a routerLink="/add" class="btn-primary">Add your first transaction</a>
+      </div>
+    }
+  </div>
+</div>
